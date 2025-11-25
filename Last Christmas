@@ -1,0 +1,114 @@
+import time
+import os
+import random
+import sys
+
+CURSOR_UP_ONE = '\033[F'
+ERASE_LINE = '\033[K'
+HIDE_CURSOR = '\033[?25l'
+SHOW_CURSOR = '\033[?25h'
+
+def print_frame(tree, current_lyrics_slice, colors, first_run):
+
+    text_color = "\033[32m"
+    reset_color = "\033[0m"
+    TREE_WIDTH_OFFSET = 25 
+
+    if not first_run:
+        print(CURSOR_UP_ONE * len(tree), end="")
+
+    for i, line in enumerate(tree):
+        print(ERASE_LINE, end="") 
+        
+        for char in line:
+            if char != " ":
+                color = random.choice(colors)
+                print(color + char, end="")
+            else:
+                print(" ", end="")
+        
+        print(reset_color, end="")
+
+        padding_needed = TREE_WIDTH_OFFSET - len(line)
+        if padding_needed > 0:
+            print(" " * padding_needed, end="")
+
+        if i < len(current_lyrics_slice):
+            print(text_color + current_lyrics_slice[i] + reset_color, end="")
+        
+        print() 
+
+def get_current_lyrics(full_lyrics, total_chars_shown):
+    visible_lines = []
+    chars_left_to_show = total_chars_shown
+    for line in full_lyrics:
+        if chars_left_to_show <= 0:
+            visible_lines.append("") 
+        elif chars_left_to_show >= len(line):
+            visible_lines.append(line)
+            chars_left_to_show -= len(line)
+        else:
+            visible_lines.append(line[:chars_left_to_show])
+            chars_left_to_show = 0
+    return visible_lines
+
+def main():
+    os.system("")
+    print(HIDE_CURSOR, end="")
+    
+    os.system('cls' if os.name == 'nt' else 'clear') 
+
+    tree_shape = [
+        "          * ",
+        "         *** ",
+        "        ***** ",
+        "       ******* ",
+        "      ********* ",
+        "     *********** ",
+        "    ************* ",
+        "   *************** ",
+        "         |||         ",
+        "         |||         "
+    ]
+
+    full_lyrics_text = [
+        "A face on a lover",
+        "With a fire in his heart",
+        "A man undercover",
+        "But you tore me apart",
+        "oh oh",
+        "oh oh",
+        "Now I've found a real love",
+        "You'll never fool me again"
+    ]
+
+    tree_colors = [
+        "\033[31m", "\033[32m", "\033[33m", "\033[34m", 
+        "\033[35m", "\033[36m", "\033[37m"
+    ]
+    
+    total_lyric_length = sum(len(line) for line in full_lyrics_text)
+    chars_shown_counter = 0
+    LYRIC_TYPING_SPEED = 1 
+    
+    first_run = True 
+
+    try:
+        while True:
+            visible_lyrics_slice = get_current_lyrics(full_lyrics_text, chars_shown_counter)
+            
+            print_frame(tree_shape, visible_lyrics_slice, tree_colors, first_run)
+            
+            first_run = False
+
+            if chars_shown_counter < total_lyric_length + 20: 
+                chars_shown_counter += LYRIC_TYPING_SPEED
+                
+            time.sleep(0.1)
+    except KeyboardInterrupt:
+        print(SHOW_CURSOR, end="")
+        print("\nMerry Christmas!")
+        sys.exit()
+
+if __name__ == "__main__":
+    main()
